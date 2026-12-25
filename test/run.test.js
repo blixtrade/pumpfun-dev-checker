@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { run, API } from '../index.js';
+import { run, API, view } from '../index.js';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url), 'utf8'));
 const routes = {
@@ -59,4 +59,11 @@ test('a bad address fails before any request', async () => {
   calls = [];
   await assert.rejects(run({ ...cases[0].args, _: ['not-an-address', ...cases[0].args._.slice(1)] }), (e) => e.code === 'bad_address');
   assert.equal(calls.length, 0);
+});
+
+test('WHEN shows a dash for null or absent trade timestamps', () => {
+  const trade = { side: 'buy', sol: 1, tokens: 100 };
+  const trades = { ...fx['creator-trades'], trades: [{ ...trade, at: null }, trade] };
+  const rows = view({ creator: fx.creator, trades }).split('\n').slice(-2);
+  assert.deepEqual(rows.map((row) => row.split(/\s{2,}/)[0]), ['-', '-']);
 });

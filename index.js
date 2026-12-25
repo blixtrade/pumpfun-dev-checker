@@ -17,7 +17,7 @@ export function view({ creator: c, trades: t }) {
     'This coin:  bought ' + num(t.bought_sol, 3) + ' SOL, sold ' + num(t.sold_sol, 3) + ' SOL',
     'Dev sold:   ' + (t.creator_sold ? 'YES, ' + t.sold_pct_of_bought + '% of what they bought' : 'no'),
     '',
-    table(t.trades || [], [['WHEN', (x) => ago(x.at) + ' ago'], ['SIDE', (x) => x.side], ['SOL', (x) => num(x.sol, 3)], ['TOKENS', (x) => num(x.tokens, 0)]]),
+    table(t.trades || [], [['WHEN', (x) => x.at ? ago(x.at) + ' ago' : '-'], ['SIDE', (x) => x.side], ['SOL', (x) => num(x.sol, 3)], ['TOKENS', (x) => num(x.tokens, 0)]]),
   ].join('\n');
 }
 
