@@ -10,12 +10,18 @@ export const creatorTrades = (mint, o = {}) => call('/v1/memecoin/token/' + addr
 /** Both at once. */
 export async function devCheck(mint, o = {}) { const [c, t] = await Promise.all([creator(mint, o), creatorTrades(mint, o)]); return { creator: c, trades: t }; }
 
-export function view({ creator: c, trades: t }) {
+export function view({ creator, trades }) {
+  const c = creator ?? {};
+  const t = trades ?? {};
+  const rate = c.graduation_rate_pct == null ? '-' : c.graduation_rate_pct + '%';
+  const sold = t.creator_sold && t.sold_pct_of_bought != null
+    ? 'YES, ' + t.sold_pct_of_bought + '% of what they bought'
+    : t.creator_sold ? 'YES' : yes(t.creator_sold);
   return [
-    'Dev:        ' + c.creator + (c.launchpad ? '  (' + c.launchpad + ')' : ''),
-    'Track:      ' + c.launches + ' coins launched, ' + c.graduations + ' graduated (' + c.graduation_rate_pct + '%)',
+    'Dev:        ' + (c.creator ?? '-') + (c.launchpad ? '  (' + c.launchpad + ')' : ''),
+    'Track:      ' + (c.launches ?? '-') + ' coins launched, ' + (c.graduations ?? '-') + ' graduated (' + rate + ')',
     'This coin:  bought ' + num(t.bought_sol, 3) + ' SOL, sold ' + num(t.sold_sol, 3) + ' SOL',
-    'Dev sold:   ' + (t.creator_sold ? 'YES, ' + t.sold_pct_of_bought + '% of what they bought' : 'no'),
+    'Dev sold:   ' + sold,
     '',
     table(t.trades || [], [['WHEN', (x) => x.at ? ago(x.at) + ' ago' : '-'], ['SIDE', (x) => x.side], ['SOL', (x) => num(x.sol, 3)], ['TOKENS', (x) => num(x.tokens, 0)]]),
   ].join('\n');
