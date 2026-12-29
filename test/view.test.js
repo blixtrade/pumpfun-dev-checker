@@ -24,3 +24,6 @@ test('can show partial history without a percentage', () => {
   assert.match(text, /Dev: +Alice\n/);
   assert.match(text, /2 coins launched, - graduated \(-\)/);
 });
+
+
+test('view shows a friendly message with no creator trades', () => { const out = view({ creator: {}, trades: { bought_sol: 0, sold_sol: 0, creator_sold: false, trades: [] } }); assert.ok(out.includes('No creator trades recorded for this coin.')); });
