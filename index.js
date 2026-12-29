@@ -23,7 +23,7 @@ export function view({ creator, trades }) {
     'This coin:  bought ' + num(t.bought_sol, 3) + ' SOL, sold ' + num(t.sold_sol, 3) + ' SOL',
     'Dev sold:   ' + sold,
     '',
-    table(t.trades || [], [['WHEN', (x) => x.at ? ago(x.at) + ' ago' : '-'], ['SIDE', (x) => x.side], ['SOL', (x) => num(x.sol, 3)], ['TOKENS', (x) => num(x.tokens, 0)]]),
+    (t.trades || []).length ? table(t.trades, [['WHEN', (x) => x.at ? ago(x.at) + ' ago' : '-'], ['SIDE', (x) => x.side], ['SOL', (x) => num(x.sol, 3)], ['TOKENS', (x) => num(x.tokens, 0)]]) : 'No creator trades recorded for this coin.',
   ].join('\n');
 }
 
